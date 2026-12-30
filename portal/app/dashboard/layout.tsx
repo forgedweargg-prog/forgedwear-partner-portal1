@@ -1,4 +1,5 @@
 import Link from "next/link";
+import LogoutButton from "@/components/logout-button";
 import { createClient } from "@/lib/supabase-server";
 import { redirect } from "next/navigation";
 
@@ -63,6 +64,7 @@ export default async function DashboardLayout({
             </Link>
           ))}
         </nav>
+<LogoutButton />
 
         <div className="mt-10 border-t border-white/10 pt-5">
           <p className="text-xs text-gray-500">FORGED WEAR</p>
