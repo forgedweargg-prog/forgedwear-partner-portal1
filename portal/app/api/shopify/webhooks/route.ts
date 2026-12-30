@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from "next/server";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { createAdminClient } from "@/lib/supabase-admin";
 
-export const runtime = "nodejs";
 
 function sanitizePayload(input: Record<string, any>) {
   const lineItems = Array.isArray(input.line_items)
