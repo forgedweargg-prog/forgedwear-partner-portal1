@@ -85,7 +85,8 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const digest = createHmac("sha256", secret)
+    console.info("[Shopify webhook] Store validation passed");
+const digest = createHmac("sha256", secret)
       .update(rawBody, "utf8")
       .digest();
 
@@ -101,7 +102,8 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    let parsed: Record<string, any>;
+    console.info("[Shopify webhook] Signature validation passed");
+let parsed: Record<string, any>;
 
     try {
       parsed = JSON.parse(rawBody);
