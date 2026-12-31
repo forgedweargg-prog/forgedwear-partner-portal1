@@ -324,7 +324,7 @@ export async function DELETE(request: Request) {
     let q = admin.from("order_items").select("id").eq("shopify_product_id", m.shopify_product_id).eq("organization_id", m.organization_id);
     if (m.shopify_variant_id) q = q.eq("shopify_variant_id", m.shopify_variant_id);
     const { data: used, error: checkError } = await q.limit(1);
-    if (checkError) return NextResponse.json({ error: "Could not check order history." }, { status: 500 });
+    if (checkError) { console.error("Product mapping history check failed:", checkError); return NextResponse.json({ error: checkError.message }, { status: 500 }); }
     if (used?.length) return NextResponse.json({ error: "This mapping has order history and cannot be removed." }, { status: 409 });
 
     const { error: deleteError } = await admin.from("shopify_product_attributions").delete().eq("id", id);
