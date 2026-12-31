@@ -117,7 +117,10 @@ let parsed: Record<string, any>;
 
     console.info("[Shopify webhook] JSON parsing passed");
 const payload = sanitizePayload(parsed);
-    const supabase = createAdminClient();
+console.info("[Shopify webhook] Payload sanitization passed");
+    console.info("[Shopify webhook] Creating Supabase admin client");
+const supabase = createAdminClient();
+console.info("[Shopify webhook] Supabase admin client created");
 
     const { error: insertError } = await supabase
       .from("shopify_webhook_events")
