@@ -39,7 +39,7 @@ export default async function PayoutsPage() {
   const orders = orderResult.data || [];
   const payouts = payoutResult.data || [];
   const adjustments = adjustmentResult.data || [];
-console.log("[Payouts Debug]", { adjustmentCount: adjustments.length, adjustmentError: adjustmentResult.error?.message });
+console.log("[Payouts Debug] Adjustment rows:", adjustments.length);
 
   const fulfilledOrderIds = new Set(
     orders.filter(order => order.fulfilled_at).map(order => order.id)
