@@ -130,7 +130,12 @@ let parsed: Record<string, any>;
         attempts: 0,
       });
 
-    if (insertError && insertError.code !== "23505") {
+    console.info("[Shopify webhook] Supabase insert", {
+  code: insertError?.code ?? "none",
+  message: insertError?.message ?? "none"
+});
+
+if (insertError && insertError.code !== "23505") {
       return NextResponse.json(
         { error: "Could not record webhook" },
         { status: 500 }
