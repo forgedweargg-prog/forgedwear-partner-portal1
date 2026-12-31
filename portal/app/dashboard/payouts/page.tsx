@@ -17,17 +17,18 @@ export default async function PayoutsPage() {
 
   if (profile?.role !== "admin") redirect("/dashboard");
 
-  const [orgResult, commissionResult, orderResult, payoutResult] =
+  const [orgResult, commissionResult, orderResult, payoutResult, adjustmentResult] =
     await Promise.all([
       supabase.from("organizations").select("id, name"),
       supabase.from("commissions")
         .select("organization_id, commission_amount, status, payout_id, order_id"),
       supabase.from("orders").select("id, fulfilled_at"),
       supabase.from("payouts").select("*").order("created_at", { ascending: false }),
+        supabase.from("commission_adjustments").select("organization_id, adjustment_amount, applied_amount"),
     ]);
 
   const error = orgResult.error || commissionResult.error ||
-    orderResult.error || payoutResult.error;
+    orderResult.error || payoutResult.error || adjustmentResult.error;
 
   if (error) {
     return <main className="text-white">Unable to load payout information: {error.message}</main>;
@@ -37,6 +38,7 @@ export default async function PayoutsPage() {
   const commissions = commissionResult.data || [];
   const orders = orderResult.data || [];
   const payouts = payoutResult.data || [];
+  const adjustments = adjustmentResult.data || [];
 
   const fulfilledOrderIds = new Set(
     orders.filter(order => order.fulfilled_at).map(order => order.id)
@@ -54,8 +56,20 @@ export default async function PayoutsPage() {
     return {
       id: org.id,
       name: org.name,
-      amount: eligible.reduce(
-        (total, commission) => total + Number(commission.commission_amount || 0), 0
+      amount: Math.max(
+        0,
+        eligible.reduce(
+          (total, commission) => total + Number(commission.commission_amount || 0), 0
+        ) - adjustments
+          .filter(adjustment => adjustment.organization_id === org.id)
+          .reduce(
+            (total, adjustment) => total + Math.max(
+              0,
+              Number(adjustment.adjustment_amount || 0) -
+              Number(adjustment.applied_amount || 0)
+            ),
+            0
+          )
       ),
       count: eligible.length,
     };
