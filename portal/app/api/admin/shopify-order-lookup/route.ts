@@ -32,6 +32,22 @@ export async function GET(request: NextRequest) {
 
     const token = await getShopifyToken();
 
+    const scopeResponse = await fetch(
+      `https://${shop}.myshopify.com/admin/oauth/access_scopes.json`,
+      {
+        headers: { "X-Shopify-Access-Token": token },
+        cache: "no-store",
+      }
+    );
+    const scopeData = await scopeResponse.json();
+
+    if (!scopeResponse.ok) {
+      return NextResponse.json({
+        error: "Could not verify installed app permissions",
+        status: scopeResponse.status,
+      }, { status: 502 });
+    }
+
     const query = `
       query GetOrder($id: ID!) {
         order(id: $id) {
@@ -79,7 +95,7 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: "Shopify API error", status: response.status, details: result.errors?.map((e: any) => e.message) ?? "Request rejected" }, { status: 502 });
     }
 
-    return NextResponse.json({ order: result.data?.order ?? null });
+    return NextResponse.json({ scopes: scopeData.access_scopes?.map((s: any) => s.handle) ?? [], order: result.data?.order ?? null });
   } catch {
     return NextResponse.json({ error: "Order lookup failed" }, { status: 500 });
   }
