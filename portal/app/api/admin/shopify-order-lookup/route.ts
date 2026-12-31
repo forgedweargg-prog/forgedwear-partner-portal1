@@ -76,7 +76,7 @@ export async function GET(request: NextRequest) {
     const result = await response.json();
 
     if (!response.ok || result.errors) {
-      throw new Error("Shopify order lookup failed");
+      return NextResponse.json({ error: "Shopify API error", status: response.status, details: result.errors?.map((e: any) => e.message) ?? "Request rejected" }, { status: 502 });
     }
 
     return NextResponse.json({ order: result.data?.order ?? null });
