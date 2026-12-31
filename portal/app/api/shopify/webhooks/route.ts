@@ -49,7 +49,6 @@ function sanitizePayload(input: Record<string, any>) {
 }
 
 export async function POST(request: NextRequest) {
-  console.info("[Shopify webhook] Request received");
   try {
     const secret = process.env.SHOPIFY_WEBHOOK_SECRET;
     const shopSetting = process.env.SHOPIFY_SHOP;
@@ -85,7 +84,6 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    console.info("[Shopify webhook] Store validation passed");
 const digest = createHmac("sha256", secret)
       .update(rawBody, "utf8")
       .digest();
@@ -102,8 +100,6 @@ const digest = createHmac("sha256", secret)
       );
     }
 
-    console.info("[Shopify webhook] Signature validation passed");
-console.info("[Shopify webhook] JSON parsing started");
 let parsed: Record<string, any>;
 
     try {
@@ -115,30 +111,19 @@ let parsed: Record<string, any>;
       );
     }
 
-    console.info("[Shopify webhook] JSON parsing passed");
 const payload = sanitizePayload(parsed);
-console.info("[Shopify webhook] Payload sanitization passed");
-    console.info("[Shopify webhook] Creating Supabase admin client");
 const supabase = createAdminClient();
-console.info("[Shopify webhook] Supabase admin client created");
 
     const { error: insertError } = await supabase
-      .from("shopify_webhook_events")
-      .insert({
-        webhook_id: webhookId,
-        topic,
-        shopify_order_id: orderId || (
-          parsed.id ? String(parsed.id) : null
-        ),
-        payload,
-        status: "processing",
-        attempts: 0,
-      });
-
-    console.info("[Shopify webhook] Supabase insert", {
-  code: insertError?.code ?? "none",
-  message: insertError?.message ?? "none"
-});
+  .from("shopify_webhook_events")
+  .insert({
+    webhook_id: webhookId,
+    topic,
+    shopify_order_id: parsed.id ? String(parsed.id) : null,
+    payload,
+    status: "processing",
+    attempts: 0,
+  });
 
 if (insertError && insertError.code !== "23505") {
       return NextResponse.json(
