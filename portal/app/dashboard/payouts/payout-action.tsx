@@ -27,7 +27,6 @@ export default function PayoutAction({
 
     const confirmed = window.confirm(
       `Confirm that you have already sent $${amount.toFixed(2)} to ${organizationName}?`
-    );
 
     if (!confirmed) return;
 
