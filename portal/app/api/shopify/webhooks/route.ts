@@ -50,7 +50,7 @@ function sanitizePayload(input: Record<string, any>) {
 
 export async function POST(request: NextRequest) {
   try {
-    const secret = process.env.SHOPIFY_CLIENT_SECRET;
+    const secret = process.env.SHOPIFY_WEBHOOK_SECRET;
     const shopSetting = process.env.SHOPIFY_SHOP;
 
     if (!secret || !shopSetting) {
