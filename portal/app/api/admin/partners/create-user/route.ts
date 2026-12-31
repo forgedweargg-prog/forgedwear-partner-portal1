@@ -47,7 +47,7 @@ export async function POST(request: Request) {
 
     const { data: organization, error: organizationError } = await admin
       .from("organizations")
-      .select("id, name")
+      .select("id, name, active")
       .eq("id", organizationId)
       .eq("active", true)
       .maybeSingle();
@@ -59,7 +59,7 @@ export async function POST(request: Request) {
   );
 }
 
-if (!organization) {
+if (!organization || !organization.active) {
   return NextResponse.json(
     { error: "Organization ID was not found or organization is inactive." },
     { status: 404 }
