@@ -81,7 +81,28 @@ export default function SavedMappings() {
     }
   }
 
-  useEffect(() => {
+
+async function removeMapping(id: string) {
+  if (!window.confirm("Permanently remove this unused mapping?")) return;
+  setSavingId(id);
+  setError("");
+  try {
+    const response = await fetch("/api/admin/product-mapping", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id }),
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || "Could not remove mapping.");
+    await loadMappings();
+  } catch (err) {
+    setError(err instanceof Error ? err.message : "Could not remove mapping.");
+  } finally {
+    setSavingId("");
+  }
+}
+
+useEffect(() => {
     void loadMappings();
   }, []);
 
@@ -121,7 +142,7 @@ export default function SavedMappings() {
         </p>
       ) : (
         <div className="space-y-3">
-          {mappings.map((mapping) => (
+          {mappings.filter((mapping) => mapping.active).map((mapping) => (
             <div
               key={mapping.id}
               className="rounded-xl border border-white/10 bg-[#111111] p-4"
@@ -200,6 +221,39 @@ export default function SavedMappings() {
           ))}
         </div>
       )}
-    </section>
+
+<details className="rounded-xl border border-white/10 bg-[#111111] p-4">
+  <summary className="cursor-pointer text-sm font-semibold text-gray-300">
+    Deactivated Mappings ({mappings.filter((mapping) => !mapping.active).length})
+  </summary>
+  <div className="mt-4 space-y-3">
+    {mappings.filter((mapping) => !mapping.active).map((mapping) => (
+      <div key={mapping.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-white/10 p-3">
+        <div>
+          <p className="text-sm font-semibold text-white">{mapping.organization_name}</p>
+          <p className="text-xs text-gray-500">Shopify Product ID: {mapping.shopify_product_id}</p>
+        </div>
+        <button
+          type="button"
+          disabled={savingId === mapping.id}
+          onClick={() => updateMapping(mapping.id, { active: true })}
+          className="rounded-lg border border-white/10 px-3 py-2 text-sm text-white hover:bg-white/5 disabled:opacity-50"
+        >
+          Reactivate
+        </button>
+<button
+  type="button"
+  disabled={savingId === mapping.id}
+  onClick={() => removeMapping(mapping.id)}
+  className="rounded-lg border border-red-500/30 px-3 py-2 text-sm text-red-400 hover:bg-red-500/10 disabled:opacity-50"
+>
+  {savingId === mapping.id ? "Removing..." : "Remove"}
+</button>
+      </div>
+    ))}
+  </div>
+</details>
+
+</section>
   );
 }

@@ -305,3 +305,32 @@ export async function PATCH(request: Request) {
     );
   }
 }
+
+export async function DELETE(request: Request) {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return NextResponse.json({ error: "Sign in required." }, { status: 401 });
+
+  const { data: profile } = await supabase.from("profiles").select("role").eq("user_id", user.id).maybeSingle();
+  if (profile?.role !== "admin") return NextResponse.json({ error: "Admin access required." }, { status: 403 });
+
+  try {
+    const { id } = await request.json();
+    const admin = createAdminClient();
+    const { data: m, error } = await admin.from("shopify_product_attributions").select("*").eq("id", id).single();
+    if (error || !m) return NextResponse.json({ error: "Mapping not found." }, { status: 404 });
+    if (m.active) return NextResponse.json({ error: "Deactivate the mapping first." }, { status: 400 });
+
+    let q = admin.from("order_items").select("id").eq("shopify_product_id", m.shopify_product_id).eq("organization_id", m.organization_id);
+    if (m.shopify_variant_id) q = q.eq("shopify_variant_id", m.shopify_variant_id);
+    const { data: used, error: checkError } = await q.limit(1);
+    if (checkError) return NextResponse.json({ error: "Could not check order history." }, { status: 500 });
+    if (used?.length) return NextResponse.json({ error: "This mapping has order history and cannot be removed." }, { status: 409 });
+
+    const { error: deleteError } = await admin.from("shopify_product_attributions").delete().eq("id", id);
+    if (deleteError) return NextResponse.json({ error: deleteError.message }, { status: 400 });
+    return NextResponse.json({ success: true });
+  } catch {
+    return NextResponse.json({ error: "Could not remove mapping." }, { status: 500 });
+  }
+}
