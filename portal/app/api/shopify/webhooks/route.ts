@@ -103,6 +103,7 @@ const digest = createHmac("sha256", secret)
     }
 
     console.info("[Shopify webhook] Signature validation passed");
+console.info("[Shopify webhook] JSON parsing started");
 let parsed: Record<string, any>;
 
     try {
@@ -114,7 +115,8 @@ let parsed: Record<string, any>;
       );
     }
 
-    const payload = sanitizePayload(parsed);
+    console.info("[Shopify webhook] JSON parsing passed");
+const payload = sanitizePayload(parsed);
     const supabase = createAdminClient();
 
     const { error: insertError } = await supabase
