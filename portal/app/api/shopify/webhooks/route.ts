@@ -49,6 +49,7 @@ function sanitizePayload(input: Record<string, any>) {
 }
 
 export async function POST(request: NextRequest) {
+  console.info("[Shopify webhook] Request received");
   try {
     const secret = process.env.SHOPIFY_WEBHOOK_SECRET;
     const shopSetting = process.env.SHOPIFY_SHOP;
