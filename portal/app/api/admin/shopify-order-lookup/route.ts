@@ -39,13 +39,14 @@ export async function GET(request: NextRequest) {
         cache: "no-store",
       }
     );
+
     const scopeData = await scopeResponse.json();
 
     if (!scopeResponse.ok) {
-      return NextResponse.json({
-        error: "Could not verify installed app permissions",
-        status: scopeResponse.status,
-      }, { status: 502 });
+      return NextResponse.json(
+        { error: "Could not verify installed app permissions", status: scopeResponse.status },
+        { status: 502 }
+      );
     }
 
     const query = `
@@ -54,10 +55,41 @@ export async function GET(request: NextRequest) {
           id
           name
           displayFinancialStatus
+          createdAt
+          updatedAt
+          currencyCode
           lineItems(first: 100) {
             nodes {
               id
+              title
+              name
               quantity
+              originalUnitPriceSet {
+                shopMoney {
+                  amount
+                  currencyCode
+                }
+              }
+              discountedUnitPriceSet {
+                shopMoney {
+                  amount
+                  currencyCode
+                }
+              }
+              totalDiscountSet {
+                shopMoney {
+                  amount
+                  currencyCode
+                }
+              }
+              discountAllocations {
+                allocatedAmountSet {
+                  shopMoney {
+                    amount
+                    currencyCode
+                  }
+                }
+              }
               product {
                 id
                 title
@@ -92,10 +124,20 @@ export async function GET(request: NextRequest) {
     const result = await response.json();
 
     if (!response.ok || result.errors) {
-      return NextResponse.json({ error: "Shopify API error", status: response.status, details: result.errors?.map((e: any) => e.message) ?? "Request rejected" }, { status: 502 });
+      return NextResponse.json(
+        {
+          error: "Shopify API error",
+          status: response.status,
+          details: result.errors?.map((e: { message: string }) => e.message) ?? "Request rejected",
+        },
+        { status: 502 }
+      );
     }
 
-    return NextResponse.json({ scopes: scopeData.access_scopes?.map((s: any) => s.handle) ?? [], order: result.data?.order ?? null });
+    return NextResponse.json({
+      scopes: scopeData.access_scopes?.map((s: { handle: string }) => s.handle) ?? [],
+      order: result.data?.order ?? null,
+    });
   } catch {
     return NextResponse.json({ error: "Order lookup failed" }, { status: 500 });
   }
