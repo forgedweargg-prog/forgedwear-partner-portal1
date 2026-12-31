@@ -47,6 +47,13 @@ export default function LoginPage() {
         </div>
 
         <div className="rounded-xl border border-white/10 bg-[#111111] p-8">
+  <div className="mb-6 flex justify-start">
+    <img
+      src="/forged-mark.png"
+      alt="Forged Wear"
+      className="h-10 w-10 object-contain"
+    />
+  </div>
           <p className="text-xs tracking-[3px] text-purple-400">
             PARTNER ACCESS
           </p>
