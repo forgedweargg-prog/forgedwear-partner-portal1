@@ -76,7 +76,7 @@ export async function POST(request: NextRequest) {
 
     if (
       shop.toLowerCase() !==
-      `${shopSetting}.myshopify.com`.toLowerCase()
+      (shopSetting + ".myshopify.com").toLowerCase()
     ) {
       return NextResponse.json(
         { error: "Unrecognized Shopify store" },
