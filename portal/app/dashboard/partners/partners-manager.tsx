@@ -9,6 +9,7 @@ type Partner = {
   commission_rate: number;
   discount_code: string | null;
   store_url: string | null;
+  logo_url: string | null;
   active: boolean;
 };
 
@@ -23,6 +24,8 @@ export default function PartnersManager() {
   const [editRate, setEditRate] = useState("20");
   const [editCode, setEditCode] = useState("");
   const [editUrl, setEditUrl] = useState("");
+  const [editLogoUrl, setEditLogoUrl] = useState("");
+  const [uploadingLogo, setUploadingLogo] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -34,7 +37,7 @@ export default function PartnersManager() {
     setLoading(true);
     const { data, error } = await supabase
       .from("organizations")
-      .select("id, name, commission_rate, discount_code, store_url, active")
+      .select("id, name, commission_rate, discount_code, store_url, logo_url, active")
       .order("created_at", { ascending: false });
 
     if (error) setError(error.message);
@@ -90,8 +93,37 @@ export default function PartnersManager() {
     setEditRate(String(partner.commission_rate));
     setEditCode(partner.discount_code || "");
     setEditUrl(partner.store_url || "");
+    setEditLogoUrl(partner.logo_url || "");
     setError("");
     setSuccess("");
+  }
+
+  async function uploadPartnerLogo(file: File) {
+    if (!editingId) return;
+
+    setError("");
+    setUploadingLogo(true);
+
+    const extension = file.name.split(".").pop()?.toLowerCase() || "png";
+    const filePath = `${editingId}/${Date.now()}.${extension}`;
+
+    const { error: uploadError } = await supabase.storage
+      .from("partner-logos")
+      .upload(filePath, file, { upsert: false });
+
+    setUploadingLogo(false);
+
+    if (uploadError) {
+      setError(uploadError.message);
+      return;
+    }
+
+    const { data } = supabase.storage
+      .from("partner-logos")
+      .getPublicUrl(filePath);
+
+    setEditLogoUrl(data.publicUrl);
+    setSuccess("Logo uploaded. Save changes to apply it.");
   }
 
   async function saveEdit(e: React.FormEvent<HTMLFormElement>) {
@@ -115,6 +147,7 @@ export default function PartnersManager() {
         commission_rate: commission,
         discount_code: editCode.trim() || null,
         store_url: editUrl.trim() || null,
+        logo_url: editLogoUrl.trim() || null,
       })
       .eq("id", editingId);
 
@@ -236,7 +269,25 @@ export default function PartnersManager() {
                 className="mt-2 w-full rounded-lg border border-white/10 bg-[#080808] px-4 py-3 text-sm text-white outline-none focus:border-purple-500" />
             </label>
 
-            <div className="flex gap-3 md:col-span-2">
+            <label className="text-xs text-gray-400 md:col-span-2">
+            PARTNER ORGANIZATION LOGO
+            <input
+              type="file"
+              accept="image/png,image/jpeg,image/webp,image/svg+xml"
+              disabled={uploadingLogo}
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) void uploadPartnerLogo(file);
+                e.currentTarget.value = "";
+              }}
+              className="mt-2 block w-full text-sm text-gray-300 file:mr-4 file:rounded-lg file:border-0 file:bg-purple-600 file:px-4 file:py-2 file:text-xs file:font-semibold file:text-white hover:file:bg-purple-500"
+            />
+            <span className="mt-1 block text-gray-500">
+              {uploadingLogo ? "UPLOADING LOGO..." : editLogoUrl ? "A logo is uploaded for this organization." : "Choose a PNG, JPG, WEBP, or SVG logo."}
+            </span>
+          </label>
+
+          <div className="flex gap-3 md:col-span-2">
               <button disabled={saving}
                 className="rounded-lg bg-purple-600 px-6 py-3 text-xs font-bold tracking-wider text-white hover:bg-purple-500 disabled:opacity-50">
                 {saving ? "SAVING..." : "SAVE CHANGES"}
