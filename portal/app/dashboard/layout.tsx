@@ -38,8 +38,8 @@ export default async function DashboardLayout({
   const navigation = isAdmin ? adminNavigation : partnerNavigation;
 
   return (
-    <div className="min-h-screen bg-[#080808] text-white md:flex">
-      <aside className="w-full border-b border-white/10 bg-[#0d0d0d] p-6 md:min-h-screen md:w-64 md:border-b-0 md:border-r">
+    <div className="min-h-screen bg-transparent text-white md:flex">
+      <aside className="w-full border-b border-white/10 bg-[#0d0d0d]/75 backdrop-blur-xl p-6 md:min-h-screen md:w-64 md:border-b-0 md:border-r">
         <div className="mb-10">
           <h1 className="text-2xl font-black tracking-tight">
             FORGED<span className="text-purple-500">.</span>

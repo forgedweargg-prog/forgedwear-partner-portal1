@@ -35,7 +35,7 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#080808] px-5 text-white">
+    <main className="flex min-h-screen items-center justify-center bg-transparent px-5 text-white">
       <div className="w-full max-w-md">
         <div className="mb-10 text-center">
           <h1 className="text-4xl font-black tracking-tight">
