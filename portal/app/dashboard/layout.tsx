@@ -67,6 +67,7 @@ export default async function DashboardLayout({
 <LogoutButton />
 
         <div className="mt-10 border-t border-white/10 pt-5">
+          <img src="/forged-mark.png" alt="Forged Wear" className="mb-3 h-10 w-10 object-contain" />
           <p className="text-xs text-gray-500">FORGED WEAR</p>
           <p className="mt-1 text-[10px] text-gray-700">
             PARTNER MANAGEMENT SYSTEM
