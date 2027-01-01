@@ -38,7 +38,7 @@ export default async function PartnerDashboardPage() {
     { data: payouts },
   ] = await Promise.all([
     supabase.from("organizations")
-      .select("name, commission_rate, discount_code, store_url")
+      .select("name, commission_rate, discount_code, store_url, logo_url")
       .eq("id", organizationId).maybeSingle(),
 
     supabase.from("order_items")
@@ -96,12 +96,27 @@ export default async function PartnerDashboardPage() {
   return (
     <div className="space-y-10">
       <div>
-        <p className="text-xs tracking-[3px] text-purple-400">PARTNER WORKSPACE</p>
-        <h1 className="mt-3 text-3xl font-bold">{organization?.name || "Partner Dashboard"}</h1>
-        <p className="mt-2 text-sm text-gray-500">
-          Track your team store performance and commissions.
-        </p>
-      </div>
+          <div className="mb-5 flex items-center gap-4">
+            {organization?.logo_url ? (
+              <img
+                src={organization.logo_url}
+                alt={`${organization.name || "Partner"} logo`}
+                className="h-16 w-16 rounded-xl border border-white/10 bg-[#111111] object-contain p-2"
+              />
+            ) : (
+              <div className="flex h-16 w-16 items-center justify-center rounded-xl border border-white/10 bg-[#111111] text-2xl font-bold text-purple-400">
+                {(organization?.name || "F").charAt(0).toUpperCase()}
+              </div>
+            )}
+            <div>
+              <p className="text-xs tracking-[3px] text-purple-400">PARTNER WORKSPACE</p>
+              <h1 className="mt-2 text-3xl font-bold">{organization?.name || "Partner Dashboard"}</h1>
+            </div>
+          </div>
+          <p className="mt-2 text-sm text-gray-500">
+            Track your team store performance and commissions.
+          </p>
+        </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {stats.map((stat) => (
